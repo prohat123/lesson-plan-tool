@@ -224,7 +224,7 @@ ${fld('info.objectives','จุดประสงค์รายวิชา',{f
 ${fld('info.teacher','ชื่อผู้สอน (ใส่คำนำหน้าได้)')}${fld('info.position','ตำแหน่ง')}${fld('info.dept','แผนกวิชา')}
 ${fld('info.level','ระดับชั้น')}${fld('info.classYear','ชั้นปีที่ / กลุ่ม')}${fld('info.term','ภาคเรียนที่')}${fld('info.year','ปีการศึกษา')}${fld('info.college','วิทยาลัย',{full:1})}
 <div><label for="font">ฟอนต์ในไฟล์ Word (ขนาด 16)</label><select id="font">${['TH Sarabun New','TH SarabunPSK'].map(f=>`<option${S.font===f?' selected':''}>${f}</option>`).join('')}</select></div>
-<div class="full"><label for="logo">ตราวิทยาลัย (รูปภาพ ใส่ที่หน้าปก)</label><div class="row"><input type="file" id="logo" accept="image/png,image/jpeg" style="max-width:340px">${S.logo?`<img src="${esc(S.logo)}" alt="ตราวิทยาลัย" style="height:56px"><button class="btn sm" id="nologo">เอาออก</button>`:''}</div></div>
+<div class="full"><label for="logo">ตราวิทยาลัย (ใส่ที่หน้าปกและหัวทุกแผน)</label><div class="row"><input type="file" id="logo" accept="image/png,image/jpeg" style="max-width:340px">${S.logo?`<img src="${esc(S.logo)}" alt="ตราวิทยาลัย" style="height:56px"><button class="btn sm" id="nologo">เอาออก</button>`:''}</div></div>
 </div></div>
 <div class="card"><div class="row" style="justify-content:space-between"><h2>คำนำ</h2>${aiBtn('preface','ให้ AI ร่างคำนำ')}</div><p class="lead">เว้นบรรทัดระหว่างย่อหน้า</p>${fld('info.preface','คำนำ',{ta:1,rows:10,full:1})}</div>`}
 function vUnits(){const c=C();const teach=c.weeks.filter(w=>w.kind!=='exam').length;const tot=c.units.reduce((a,u)=>{const s=uSum(u);return [a[0]+s[0],a[1]+s[1]]},[0,0]);const need=[c.info.t*teach,c.info.p*teach];
@@ -358,14 +358,14 @@ function build(c){const i=c.info,B=[],per=ppw(c);
   B.push(T([8,11,10,33,28,10],kr));
   // per unit
   c.units.forEach((u,ui)=>{const s=uSum(u);pb();
-    B.push(P('แผนการจัดการเรียนรู้',{b:1,al:'c',sz:36}));
+    B.push(P('',{logo:0.55,al:'c'}),P('แผนการจัดการเรียนรู้',{b:1,al:'c',sz:36}));
     B.push(T([65,35],[{cells:[cell([P([['ชื่อวิชา ',true],[i.nameTh,false]])]),cell([P([['หน่วยที่ ',true],[String(ui+1),false]])])]},
      {cells:[cell([H('ชื่อหน่วยการเรียนรู้'),P(u.name,{ind:360})]),cell([P(`สัปดาห์ที่สอน ${weekRange(c,ui)}`),P(`คาบรวม ${s[0]+s[1]} คาบ`),P(`จำนวน ${per} คาบ/สัปดาห์`)])]},
      {cells:[cell([H('1. สาระสำคัญ'),P(u.essence||'',{first:720})],{span:2})]},
      {cells:[cell([H('2. จุดประสงค์การเรียนรู้ เพื่อให้'),...num(u.objectives)],{span:2})]},
      {cells:[cell([H('3. สื่อ แหล่งการเรียนรู้'),...num(u.media)],{span:2})]}]));
     c.weeks.forEach((w,wi)=>{if(w.kind!=='teach'||w.unit!==ui)return;const p=w.plan,tp=lines(w.topics);pb();
-      B.push(P('แผนการจัดการเรียนรู้',{b:1,al:'c',sz:36}),
+      B.push(P('',{logo:0.55,al:'c'}),P('แผนการจัดการเรียนรู้',{b:1,al:'c',sz:36}),
        P([['แผนก ',true],[i.dept+'   ',false],['รายวิชา ',true],[i.nameTh+'   ',false],['ชั้น',true],[i.level+' ชั้นปีที่ '+i.classYear,false]]),
        P([['หน่วยการเรียนรู้ที่ '+(ui+1)+' ',true],[u.name+'   ',false],['เวลา ',true],[`${per} ชั่วโมง / สัปดาห์ / ${i.credit} หน่วยกิต`,false]]),
        P([['เรื่อง ',true],[(tp[0]||'')+'   ',false],['สัปดาห์ที่ ',true],[String(wi+1),false]]),...tp.slice(1).map(s=>P(s,{ind:720})),
@@ -378,7 +378,7 @@ function build(c){const i=c.info,B=[],per=ppw(c);
 
 // ---------- html preview ----------
 const AL={c:'center',r:'right'};
-function pHtml(p){if(p.logo)return S.logo?`<p style="text-align:center"><img src="${esc(S.logo)}" alt="" style="height:110px"></p>`:'';
+function pHtml(p){if(p.logo)return S.logo?`<p style="text-align:center"><img src="${esc(S.logo)}" alt="" style="height:${110*p.logo}px"></p>`:'';
   const st=`text-align:${AL[p.al]||'left'};padding-left:${(p.ind||0)/20}px;text-indent:${(p.first||0)/20}px;${p.sz?`font-size:${p.sz/2}px;`:''}${p.r.some(x=>x[0].startsWith('…'))?'overflow:hidden;white-space:nowrap;':''}`;
   return `<p style="${st}">${p.r.map(([t,b])=>b?`<b>${esc(t)}</b>`:esc(t)).join('')||'&nbsp;'}</p>`}
 function cellAt(r,k){let x=0;for(const y of r.cells){if(x===k)return y;x+=y.span||1}return null}
@@ -391,17 +391,17 @@ function toPages(B){const pg=[''];B.forEach(b=>{if(b.br){pg.push('');return}pg[p
 const xe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TW=9026;
 function pX(p){if(p.br)return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
-  if(p.logo)return S.logo?`<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${LOGO.cx}" cy="${LOGO.cy}"/><wp:docPr id="1" name="logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="logo"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${LOGO.cx}" cy="${LOGO.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`:'';
+  if(p.logo)return S.logo?`<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${Math.round(LOGO.cx*p.logo)}" cy="${Math.round(LOGO.cy*p.logo)}"/><wp:docPr id="${++PIC}" name="logo${PIC}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="logo"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(LOGO.cx*p.logo)}" cy="${Math.round(LOGO.cy*p.logo)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`:'';
   const ppr=`<w:pPr>${p.al?`<w:jc w:val="${p.al==='c'?'center':'right'}"/>`:''}${p.ind||p.first?`<w:ind w:left="${p.ind||0}"${p.first?` w:firstLine="${p.first}"`:''}/>`:''}</w:pPr>`;
   return `<w:p>${ppr}${p.r.map(([t,b])=>`<w:r><w:rPr>${b?'<w:b/><w:bCs/>':''}${p.sz?`<w:sz w:val="${p.sz}"/><w:szCs w:val="${p.sz}"/>`:''}</w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`).join('')}</w:p>`}
 function tX(t){const g=t.w.map(x=>Math.round(TW*x/100));
   return `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('')}</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${g.map(x=>`<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>`+
   t.rows.map(r=>`<w:tr>${r.h?'<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>':''}${r.cells.map((c,ci)=>{const k=colIdx(r,ci),w=g.slice(k,k+(c.span||1)).reduce((a,b)=>a+b,0);
    return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${c.span?`<w:gridSpan w:val="${c.span}"/>`:''}${c.vm?`<w:vMerge${c.vm==='s'?' w:val="restart"':''}/>`:''}${r.h?'<w:vAlign w:val="center"/>':''}</w:tcPr>${(c.vm==='c'?[]:c.b).map(pX).join('')||'<w:p/>'}</w:tc>`}).join('')}</w:tr>`).join('')+'</w:tbl>'}
-let LOGO={cx:1371600,cy:1371600,ext:"png"};
+let PIC=0;let LOGO={cx:1371600,cy:1371600,ext:"png"};
 const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
 const XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-function docxFiles(c,logoBytes){const i=c.info;const body=build(c).map(b=>b.t==='p'?pX(b):tX(b)+'<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>').join('');
+function docxFiles(c,logoBytes){PIC=0;const i=c.info;const body=build(c).map(b=>b.t==='p'?pX(b):tX(b)+'<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>').join('');
   const F=S.font||'TH Sarabun New';const font=`<w:rFonts w:ascii="${F}" w:hAnsi="${F}" w:eastAsia="${F}" w:cs="${F}"/>`;
   return {
   '[Content_Types].xml':XH+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>',
